@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "colab-mcp-starter"
+version = "1.0.0"
+description = "Zero-plaintext-token starter kit for Google Colab CLI GPU POC and official managed Colab MCP endpoint."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "etrnya" }]
+requires-python = ">=3.10"
+dependencies = [
+    "google-colab-cli",
+]
+
+[project.scripts]
+colab-mcp-bridge = "colab_mcp_starter.mcp_stdio_bridge:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

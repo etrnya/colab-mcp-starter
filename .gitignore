@@ -1,0 +1,27 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Credentials & local secrets (Zero-Leak Invariant)
+.env
+.env.*
+!.env.example
+*token*.json
+*secret*.json
+*key*.json
+.colab-cli-oauth-config.json
+mcp_config.json
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
