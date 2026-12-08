@@ -7,7 +7,8 @@
         "colab_mcp_starter.mcp_stdio_bridge"
       ],
       "env": {
-        "PYTHONPATH": "C:/path/to/colab-mcp-starter/src"
+        "PYTHONPATH": "C:/path/to/colab-mcp-starter/src",
+        "GOOGLE_CLOUD_QUOTA_PROJECT": "<YOUR_GCP_PROJECT_ID>"
       }
     }
   }

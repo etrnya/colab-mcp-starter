@@ -37,8 +37,9 @@
 
 ---
 
-## 4. 呼叫官方 Colab MCP 回傳 `403 ACCESS_TOKEN_SCOPE_INSUFFICIENT`
+## 4. 呼叫官方 Colab MCP 回傳 `403`（缺少 Scope 或缺少 Quota Project）
 
+### 情境 A：`403 ACCESS_TOKEN_SCOPE_INSUFFICIENT`
 * **症狀**：使用一般 `gcloud auth application-default login` 取得的 Token 呼叫 `https://colaboratory.googleapis.com/mcp` 回傳 `403`。
 * **原因**：缺少必要 Scope `https://www.googleapis.com/auth/colaboratory`。
 * **解法**：
@@ -48,6 +49,17 @@
     gcloud auth application-default login \
       --scopes=openid,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email,https://www.googleapis.com/auth/colaboratory
     ```
+
+### 情境 B：`tools/list` 成功，但 `tools/call` 回傳 `403`（`The colaboratory.googleapis.com API requires a quota project`）
+* **症狀**：執行 `verify_mcp_endpoint.py` 可列出 10 個工具，但實際呼叫 `get_subscription`、`list_runtime_specs` 或 `create_runtime` 時回傳 `HTTP 403`。
+* **原因**：Google API Gateway 對 `tools/list` 不檢查 Quota Project，但呼叫 `tools/call` 時強制要求 HTTP 標頭 `X-Goog-User-Project` 指定一個已啟用 `Colaboratory API` 的 GCP Project。
+* **解法（兩步到位，Colab GPU 仍扣個人帳號既有的 Compute Units）**：
+  1. 到 [Google Cloud Console](https://console.cloud.google.com/) 選擇或建立一個 GCP Project，於 **APIs & Services → Library** 搜尋並啟用 **`Colaboratory API`（`colaboratory.googleapis.com`）**。
+  2. 在 `mcp_config.json` 的 `google-colab.env` 中設定：
+     ```json
+     "GOOGLE_CLOUD_QUOTA_PROJECT": "<YOUR_GCP_PROJECT_ID>"
+     ```
+     `ColabMcpClient` 會自動附加 `X-Goog-User-Project` 標頭。
 
 ---
 

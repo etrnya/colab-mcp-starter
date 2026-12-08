@@ -61,12 +61,23 @@ class TestColabMcpBridge(unittest.TestCase):
 
     def test_client_http_error_returns_jsonrpc_error(self) -> None:
         fake_session = FakeAuthorizedSession(FakeResponse(403, "ACCESS_TOKEN_SCOPE_INSUFFICIENT"))
-        client = ColabMcpClient(session_factory=lambda: fake_session)
+        client = ColabMcpClient(session_factory=lambda: fake_session, quota_project="")
 
         resp = client.send_jsonrpc({"jsonrpc": "2.0", "method": "tools/list", "id": 9})
         self.assertEqual(resp["id"], 9)
         self.assertIn("error", resp)
         self.assertIn("403", resp["error"]["message"])
+        self.assertIn("ACCESS_TOKEN_SCOPE_INSUFFICIENT", resp["error"]["message"])
+        self.assertNotIn("X-Goog-User-Project", fake_session.calls[0]["headers"])
+
+    def test_client_sends_quota_project_header(self) -> None:
+        payload = {"jsonrpc": "2.0", "id": 2, "result": {"content": []}}
+        fake_session = FakeAuthorizedSession(FakeResponse(200, json.dumps(payload)))
+        client = ColabMcpClient(session_factory=lambda: fake_session, quota_project="demo-quota-proj")
+
+        resp = client.call_tool("get_subscription")
+        self.assertEqual(resp["id"], 2)
+        self.assertEqual(fake_session.calls[0]["headers"].get("X-Goog-User-Project"), "demo-quota-proj")
 
     def test_stdio_bridge_forwards_request_and_ignores_notifications(self) -> None:
         payload = {"jsonrpc": "2.0", "id": 1, "result": {"tools": [{"name": "execute_code"}]}}
